@@ -9,7 +9,7 @@
 | 被讲解的源码 | 648,791 行（`packages/*/*/src`，不含测试） |
 | 正文汉字 | 约 18.5 万字 |
 
-生成方式：正文来自 `whitepaper/book/*.md`；包名、`ctx` 键与源码行数来自 `whitepaper/tools/extract-facts.mjs` 对仓库的静态统计。全部数字可用同一套脚本重算。
+生成方式：正文来自 `book/*.md`；包名、`ctx` 键与源码行数来自 `tools/extract-facts.mjs` 对仓库的静态统计。全部数字可用同一套脚本重算。
 
 ## 目录
 
@@ -443,7 +443,7 @@ DeepSeek Harness（下文简称 dsh）是一个跑在终端的 AI agent 产品�
 
 ## 全仓规模（先建立量感）
 
-这本书写作时的仓库快照数据，由 `whitepaper/tools/extract-facts.mjs` 从源码统计得到：
+这本书写作时的仓库快照数据，由 `tools/extract-facts.mjs` 从源码统计得到：
 
 | 维度 | 数量 |
 |---|---|
@@ -1398,7 +1398,7 @@ export type SurfaceIntent<T extends SurfaceEventType = SurfaceEventType> = {
 })
 ```
 
-这里要区分两类"事件"，很多读者会混：`SessionEventMap` 的成员是**日志事件**，写进磁盘；`ctx.sessions` 派发的 `session/created`、`session/disposed`、`session/event`、`session/flush` 是 **Cordis 事件**，只在进程内通知监听器。`whitepaper/artifacts/source-facts.json` 里 `core/session` 的 `events` 字段列出的四十多个名字（`tool/call`、`compaction/summary`、`goal/change`……）全是前者，不是服务事件。
+这里要区分两类"事件"，很多读者会混：`SessionEventMap` 的成员是**日志事件**，写进磁盘；`ctx.sessions` 派发的 `session/created`、`session/disposed`、`session/event`、`session/flush` 是 **Cordis 事件**，只在进程内通知监听器。`artifacts/source-facts.json` 里 `core/session` 的 `events` 字段列出的四十多个名字（`tool/call`、`compaction/summary`、`goal/change`……）全是前者，不是服务事件。
 
 ## 会话的物化与所有权
 
@@ -2437,7 +2437,7 @@ header 变了还会连带一个可见事实：如果工具集合发生增删，�
 | `llm/token-meter` | `ctx.tokenMeter` | 1,627 | 重放感知的 token 与上下文压力测量，服务压缩、占用显示与遥测 |
 | `llm/plugin-package-inventory-deepseek` | 无（函数插件） | 233 | 把活跃的 Loader 插件包清单作为 `dsh_plugin_packages` 字段带上官方请求 |
 
-说明一处与机器抽取事实表的差异：`whitepaper/artifacts/source-facts.json` 给 `llm/llm-pi-ai` 记了 `attachments`、`context`、`messages`、`piAiProviders` 四个 ctx 键，但在该包 `src/` 里逐文件核对，`interface Context` 的声明合并只有 `piAiProviders` 一处（`packages/llm/llm-pi-ai/src/registry.ts:20`），另外三个名字出现在请求转换的局部接口与 `ctx.get('attachments')` 的可选服务读取上。本章以源码为准，只把 `ctx.piAiProviders` 列为本包的服务键。
+说明一处与机器抽取事实表的差异：`artifacts/source-facts.json` 给 `llm/llm-pi-ai` 记了 `attachments`、`context`、`messages`、`piAiProviders` 四个 ctx 键，但在该包 `src/` 里逐文件核对，`interface Context` 的声明合并只有 `piAiProviders` 一处（`packages/llm/llm-pi-ai/src/registry.ts:20`），另外三个名字出现在请求转换的局部接口与 `ctx.get('attachments')` 的可选服务读取上。本章以源码为准，只把 `ctx.piAiProviders` 列为本包的服务键。
 
 ## 一次模型请求的完整链路
 
@@ -5276,7 +5276,7 @@ workflow 向 PTC 请求 `timeoutMs: null`，所以**没有**整体经过时间�
 
 ## 本章覆盖的包
 
-`session/` 组共 23 个包。源码行数取自 `whitepaper/artifacts/source-facts.json`，`ctx` key 为空的包是非插件库或注册型插件。
+`session/` 组共 23 个包。源码行数取自 `artifacts/source-facts.json`，`ctx` key 为空的包是非插件库或注册型插件。
 
 | 包名 | ctx key | 源码行数 | 一句话职责 |
 |---|---|---|---|
@@ -5652,7 +5652,7 @@ set(agent: Agent, path: string, signal?: AbortSignal): Promise<string>
 
 ## 本章覆盖的包
 
-源码行数取自 `whitepaper/artifacts/source-facts.json`。`deliverables` 组的实际目录是 `packages/deliverables/{tool-present,workspace-changes,deliverable-file-references}`。
+源码行数取自 `artifacts/source-facts.json`。`deliverables` 组的实际目录是 `packages/deliverables/{tool-present,workspace-changes,deliverable-file-references}`。
 
 | 包名 | ctx key | 源码行数 | 一句话职责 |
 |---|---|---|---|
@@ -11188,7 +11188,7 @@ Electron 启动
 两张表都取自生成物，不是手抄：
 
 - **事件表**来自 `docs/event-producer-consumer.md` 的生成区段，那里记录了每个 harness 自有事件的派发模式、声明位置、派发者与监听者。本章只保留“事件名 + 派发模式”，需要知道谁发谁收时查原文。
-- **ctx 键表**来自 `whitepaper/tools/extract-facts.mjs` 对每个包源码的静态扫描（Cordis `Context` 接口的声明合并），因此只覆盖“谁声明了这个服务键”。
+- **ctx 键表**来自 `tools/extract-facts.mjs` 对每个包源码的静态扫描（Cordis `Context` 接口的声明合并），因此只覆盖“谁声明了这个服务键”。
 
 ## 事件的五个域
 

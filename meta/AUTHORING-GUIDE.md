@@ -1,6 +1,6 @@
 # 白皮书写作规范（作者必读）
 
-这份规范用于统一《DeepSeek Harness 源码学习白皮书》各章节的体例。所有章节文件放在 `whitepaper/book/`，文件名已分配好，不要新建其他章节文件。
+这份规范用于统一《DeepSeek Harness 源码学习白皮书》各章节的体例。所有章节文件放在 `book/`，文件名已分配好，不要新建其他章节文件。
 
 ## 1. 读者与目标
 
@@ -53,9 +53,9 @@
 
 ## 5. 可用素材
 
-- 机器抽取的事实表：`whitepaper/artifacts/source-facts.json`
+- 机器抽取的事实表：`artifacts/source-facts.json`
   （字段：`name`、`group`、`dir`、`description`、`ctxKeys`、`events`、`deps`、`peerDeps`、`srcLines`、`srcFiles[{path,lines,doc}]`、`testFiles`）。
-- 人类可读汇总：`whitepaper/artifacts/facts-summary.md`。
+- 人类可读汇总：`artifacts/facts-summary.md`。
 - 包分组职责：`packages/README.md` 及各组 `README.md`。
 - 架构与术语：`docs/architecture.md`、`docs/glossary.md`、`docs/capability-seams.md`、`docs/cordis-primer.md`、`docs/subsystems/*.md`。
 
@@ -80,7 +80,7 @@
 ## 8. 不要做的事
 
 - 不要运行 `pnpm`/`npm`/测试/构建/`git` 命令；只读文件。
-- 不要修改 `packages/`、`docs/`、根目录任何文件；只写分配给你的 `whitepaper/book/*.md`。
+- 不要修改 `packages/`、`docs/`、根目录任何文件；只写分配给你的 `book/*.md`。
 - 不要编造 API 名、配置字段、事件名。拿不准就不写。
 - 不要把 README 原文大段翻译粘贴；要**重组为讲解**。
 - 不要重写已存在的他人章节文件；只写你自己的。

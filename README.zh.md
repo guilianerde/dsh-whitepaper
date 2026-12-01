@@ -34,20 +34,28 @@
 书里每一个数字都是从当前 checkout 算出来的，不是手敲的。
 
 ```bash
-node whitepaper/tools/extract-facts.mjs     # 每个包的事实：规模、ctx 键、事件、依赖
-node whitepaper/tools/coverage.mjs         # 每个包都必须被某一章讲到
-node whitepaper/tools/refine-appendix.mjs  # 重新生成索引与 ctx 键概况
-node whitepaper/tools/lint.mjs             # 围栏、表格列数、标题层级、行数断言
-node whitepaper/tools/bundle-md.mjs        # 生成 dsh-source-whitepaper.md
-node whitepaper/tools/render.mjs           # 生成 dsh-source-whitepaper.html
+node tools/extract-facts.mjs     # 每个包的事实：规模、ctx 键、事件、依赖
+node tools/coverage.mjs         # 每个包都必须被某一章讲到
+node tools/refine-appendix.mjs  # 重新生成索引与 ctx 键概况
+node tools/lint.mjs             # 围栏、表格列数、标题层级、行数断言
+node tools/bundle-md.mjs        # 生成 dsh-source-whitepaper.md
+node tools/render.mjs           # 生成 dsh-source-whitepaper.html
 ```
 
-这些脚本只读仓库，只写 `whitepaper/` 下，不会碰 `packages/`、`docs/` 或仓库根目录。
+在仓库根目录运行即可——这个目录本身就是仓库根，所以路径是 `tools/*.mjs`，不带前缀。
+
+`extract-facts.mjs` 要扫 DSH 源码 checkout，沿用原有布局：它假定 checkout 在上一级（也就是本仓库作为 `whitepaper/` 放在里面）。换一个 checkout 就设 `DSH_ROOT`：
+
+```bash
+DSH_ROOT=../deepseek-harness node tools/extract-facts.mjs
+```
+
+其余脚本都不需要 checkout：`coverage.mjs`、`refine-appendix.mjs` 与两个构建脚本只读仓库内已提交的 `book/` 与 `artifacts/`；`lint.mjs` 的结构检查可独立运行，找不到 `packages/` 时会提示跳过 `src/<file>` 的行数核对。
 
 ## 目录结构
 
 ```text
-whitepaper/
+./
   README.md                     本文件的英文版
   README.zh.md                  本文件
   dsh-source-whitepaper.md      单文件 Markdown 合订本

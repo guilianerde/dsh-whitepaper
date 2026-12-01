@@ -64,7 +64,7 @@ export type SurfaceIntent<T extends SurfaceEventType = SurfaceEventType> = {
 })
 ```
 
-这里要区分两类"事件"，很多读者会混：`SessionEventMap` 的成员是**日志事件**，写进磁盘；`ctx.sessions` 派发的 `session/created`、`session/disposed`、`session/event`、`session/flush` 是 **Cordis 事件**，只在进程内通知监听器。`whitepaper/artifacts/source-facts.json` 里 `core/session` 的 `events` 字段列出的四十多个名字（`tool/call`、`compaction/summary`、`goal/change`……）全是前者，不是服务事件。
+这里要区分两类"事件"，很多读者会混：`SessionEventMap` 的成员是**日志事件**，写进磁盘；`ctx.sessions` 派发的 `session/created`、`session/disposed`、`session/event`、`session/flush` 是 **Cordis 事件**，只在进程内通知监听器。`artifacts/source-facts.json` 里 `core/session` 的 `events` 字段列出的四十多个名字（`tool/call`、`compaction/summary`、`goal/change`……）全是前者，不是服务事件。
 
 ## 会话的物化与所有权
 

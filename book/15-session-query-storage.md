@@ -6,7 +6,7 @@
 
 ## 本章覆盖的包
 
-源码行数取自 `whitepaper/artifacts/source-facts.json`。`deliverables` 组的实际目录是 `packages/deliverables/{tool-present,workspace-changes,deliverable-file-references}`。
+源码行数取自 `artifacts/source-facts.json`。`deliverables` 组的实际目录是 `packages/deliverables/{tool-present,workspace-changes,deliverable-file-references}`。
 
 | 包名 | ctx key | 源码行数 | 一句话职责 |
 |---|---|---|---|

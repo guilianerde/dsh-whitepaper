@@ -1,7 +1,7 @@
 // Markdown → single-file HTML renderer for the DSH source-reading whitepaper.
 //
-// Inputs:  whitepaper/book/*.md  (chapters, in filename order)
-// Output:  whitepaper/dsh-source-whitepaper.html  (self-contained; no network)
+// Inputs:  book/*.md  (chapters, in filename order)
+// Output:  dsh-source-whitepaper.html  (self-contained; no network)
 //
 // Supported Markdown subset: ATX headings, paragraphs, fenced code, GFM tables,
 // ordered/unordered lists, blockquotes, horizontal rules, inline code, bold,
@@ -9,9 +9,9 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 
-const ROOT = new URL('../..', import.meta.url).pathname
-const BOOK = join(ROOT, 'whitepaper', 'book')
-const OUT = join(ROOT, 'whitepaper', 'dsh-source-whitepaper.html')
+const REPO = new URL('..', import.meta.url).pathname
+const BOOK = join(REPO, 'book')
+const OUT = join(REPO, 'dsh-source-whitepaper.html')
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
@@ -347,7 +347,7 @@ ${nav}
 </header>
 ${body}
 <footer class="end">
-由 <code>whitepaper/tools/render.mjs</code> 从 <code>whitepaper/book/*.md</code> 生成。源码事实取自仓库本身，包规模由 <code>whitepaper/tools/extract-facts.mjs</code> 统计。
+由 <code>tools/render.mjs</code> 从 <code>book/*.md</code> 生成。源码事实取自仓库本身，包规模由 <code>tools/extract-facts.mjs</code> 统计。
 </footer>
 </main>
 </div>

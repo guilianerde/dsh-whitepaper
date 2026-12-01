@@ -5,7 +5,7 @@
 两张表都取自生成物，不是手抄：
 
 - **事件表**来自 `docs/event-producer-consumer.md` 的生成区段，那里记录了每个 harness 自有事件的派发模式、声明位置、派发者与监听者。本章只保留“事件名 + 派发模式”，需要知道谁发谁收时查原文。
-- **ctx 键表**来自 `whitepaper/tools/extract-facts.mjs` 对每个包源码的静态扫描（Cordis `Context` 接口的声明合并），因此只覆盖“谁声明了这个服务键”。
+- **ctx 键表**来自 `tools/extract-facts.mjs` 对每个包源码的静态扫描（Cordis `Context` 接口的声明合并），因此只覆盖“谁声明了这个服务键”。
 
 ## 事件的五个域
 

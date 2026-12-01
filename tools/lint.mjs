@@ -15,8 +15,13 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 
-const ROOT = new URL('../..', import.meta.url).pathname
-const BOOK = join(ROOT, 'whitepaper', 'book')
+const REPO = new URL('..', import.meta.url).pathname
+// The source checkout only backs the `src/<file>` line-count cross-check; the
+// structural checks run without it, so a missing checkout downgrades rather
+// than fails.
+const SRC = process.env.DSH_ROOT ?? REPO
+const HAS_SRC = existsSync(join(SRC, 'packages'))
+const BOOK = join(REPO, 'book')
 
 const findings = []
 const report = (file, line, kind, message) => findings.push({ file, line, kind, message })
@@ -40,7 +45,7 @@ function cells(row) {
 function packageDir(ref) {
   const [group, dir] = ref.split('/')
   if (!group || !dir) return null
-  const p = join(ROOT, 'packages', group, dir)
+  const p = join(SRC, 'packages', group, dir)
   return existsSync(p) ? p : null
 }
 
@@ -119,6 +124,7 @@ for (const file of readdirSync(BOOK).filter((f) => f.endsWith('.md')).sort()) {
   if (fence) report(file, fenceStart, 'fence', 'unclosed code fence')
 }
 
+if (!HAS_SRC) console.log(`note: no packages/ under ${SRC}; skipping src line-count checks (set DSH_ROOT to enable)`)
 for (const f of findings) console.log(`${f.file}:${f.line}  [${f.kind}] ${f.message}`)
 console.log(findings.length ? `\n${findings.length} finding(s)` : 'no findings')
 process.exit(findings.length ? 1 : 0)

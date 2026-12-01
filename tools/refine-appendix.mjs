@@ -9,9 +9,9 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const ROOT = new URL('../..', import.meta.url).pathname
-const BOOK = join(ROOT, 'whitepaper', 'book')
-const facts = JSON.parse(readFileSync(join(ROOT, 'whitepaper', 'artifacts', 'source-facts.json'), 'utf8'))
+const REPO = new URL('..', import.meta.url).pathname
+const BOOK = join(REPO, 'book')
+const facts = JSON.parse(readFileSync(join(REPO, 'artifacts', 'source-facts.json'), 'utf8'))
 
 /** Chapter that owns each group's explanation, used by the index's locator column. */
 const LOCATOR = {

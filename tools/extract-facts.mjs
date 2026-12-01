@@ -4,16 +4,27 @@
  * packages/<group>/<package>/, plus apps/, python/, native/, scripts/.
  *
  * Outputs:
- *   whitepaper/artifacts/source-facts.json   full structured facts
- *   whitepaper/artifacts/facts-summary.md    compact per-group reading aid
+ *   artifacts/source-facts.json   full structured facts
+ *   artifacts/facts-summary.md    compact per-group reading aid
  *
- * The script only reads the repository; it never modifies source files.
+ * Inputs come from the DSH source checkout, located by $DSH_ROOT and defaulting
+ * to this repository's root (the layout where this repo is `whitepaper/`
+ * inside the checkout). Outputs always go to this repository's own artifacts/.
+ *
+ * The script only reads the source checkout; it never modifies source files.
  */
 import { readdirSync, readFileSync, statSync, existsSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
-const ROOT = new URL('../..', import.meta.url).pathname
-const OUT = join(ROOT, 'whitepaper', 'artifacts')
+const REPO = new URL('..', import.meta.url).pathname
+const SRC = process.env.DSH_ROOT ?? REPO
+const OUT = join(REPO, 'artifacts')
+
+if (!existsSync(join(SRC, 'packages'))) {
+  console.error(`no packages/ under ${SRC}`)
+  console.error('Point DSH_ROOT at the DeepSeek Harness checkout, e.g. DSH_ROOT=../deepseek-harness node tools/extract-facts.mjs')
+  process.exit(1)
+}
 
 const isDir = (p) => {
   try { return statSync(p).isDirectory() } catch { return false }
@@ -107,7 +118,7 @@ function readmeSections(pkgDir) {
 }
 
 function pkgFact(group, dir) {
-  const pkgDir = join(ROOT, 'packages', group, dir)
+  const pkgDir = join(SRC, 'packages', group, dir)
   const pj = JSON.parse(read(join(pkgDir, 'package.json')))
   const files = sourceMap(pkgDir)
   const srcFiles = files.filter((f) => !f.isTest)
@@ -140,8 +151,8 @@ function pkgFact(group, dir) {
 
 const facts = { generatedAt: new Date().toISOString(), packages: [], areas: [] }
 
-for (const group of readdirSync(join(ROOT, 'packages')).sort()) {
-  const gp = join(ROOT, 'packages', group)
+for (const group of readdirSync(join(SRC, 'packages')).sort()) {
+  const gp = join(SRC, 'packages', group)
   if (!isDir(gp)) continue
   for (const dir of readdirSync(gp).sort()) {
     const pkgDir = join(gp, dir)
@@ -152,7 +163,7 @@ for (const group of readdirSync(join(ROOT, 'packages')).sort()) {
 
 /** Non-package source areas, described at directory granularity. */
 for (const area of ['apps', 'python', 'native', 'scripts', 'benchmarks', 'vendor', 'website', 'snapshots']) {
-  const p = join(ROOT, area)
+  const p = join(SRC, area)
   if (!isDir(p)) continue
   const entries = readdirSync(p).filter((n) => isDir(join(p, n)))
   const tsLines = walkTs(p).filter((f) => !f.includes('node_modules')).reduce((n, f) => n + read(f).split('\n').length, 0)
@@ -170,7 +181,7 @@ for (const pkg of facts.packages) {
 }
 const md = []
 md.push('# Package fact sheets', '')
-md.push(`Generated from the checkout at ${facts.generatedAt}. Regenerate with \`node whitepaper/tools/extract-facts.mjs\`.`, '')
+md.push(`Generated from the checkout at ${facts.generatedAt}. Regenerate with \`node tools/extract-facts.mjs\`.`, '')
 md.push(`${facts.packages.length} workspace packages in ${byGroup.size} groups.`, '')
 for (const [group, pkgs] of [...byGroup].sort()) {
   md.push(`## ${group}/ (${pkgs.length} packages, ${pkgs.reduce((n, p) => n + p.srcLines, 0)} src lines)`, '')

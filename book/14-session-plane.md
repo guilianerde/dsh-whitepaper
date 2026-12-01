@@ -6,7 +6,7 @@
 
 ## 本章覆盖的包
 
-`session/` 组共 23 个包。源码行数取自 `whitepaper/artifacts/source-facts.json`，`ctx` key 为空的包是非插件库或注册型插件。
+`session/` 组共 23 个包。源码行数取自 `artifacts/source-facts.json`，`ctx` key 为空的包是非插件库或注册型插件。
 
 | 包名 | ctx key | 源码行数 | 一句话职责 |
 |---|---|---|---|

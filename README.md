@@ -34,20 +34,28 @@ The book answers three questions per area: why the code exists, how it is organi
 Every number in the book is computed from the checkout, not typed by hand.
 
 ```bash
-node whitepaper/tools/extract-facts.mjs     # per-package facts: size, ctx keys, events, deps
-node whitepaper/tools/coverage.mjs         # every package must be discussed by a chapter
-node whitepaper/tools/refine-appendix.mjs  # regenerate the index and ctx-key summary
-node whitepaper/tools/lint.mjs             # fences, table widths, heading levels, line-count claims
-node whitepaper/tools/bundle-md.mjs        # build dsh-source-whitepaper.md
-node whitepaper/tools/render.mjs           # build dsh-source-whitepaper.html
+node tools/extract-facts.mjs     # per-package facts: size, ctx keys, events, deps
+node tools/coverage.mjs         # every package must be discussed by a chapter
+node tools/refine-appendix.mjs  # regenerate the index and ctx-key summary
+node tools/lint.mjs             # fences, table widths, heading levels, line-count claims
+node tools/bundle-md.mjs        # build dsh-source-whitepaper.md
+node tools/render.mjs           # build dsh-source-whitepaper.html
 ```
 
-The scripts only read the repository; they write under `whitepaper/` and never touch `packages/`, `docs/`, or the repository root.
+Run them from the repository root — this directory is the repository root, so the paths are `tools/*.mjs` with no prefix.
+
+`extract-facts.mjs` scans the DSH source checkout. Like the original layout, it assumes that checkout is one level up (this repo sits inside it as `whitepaper/`); point `DSH_ROOT` elsewhere to read a different checkout:
+
+```bash
+DSH_ROOT=../deepseek-harness node tools/extract-facts.mjs
+```
+
+The other scripts need no checkout: `coverage.mjs` and `refine-appendix.mjs` and the two builders read only the committed `book/` and `artifacts/`, and `lint.mjs` runs its structural checks alone, noting that the `src/<file>` line-count cross-check is skipped when `packages/` is absent.
 
 ## Layout
 
 ```text
-whitepaper/
+./
   README.md                     this file
   README.zh.md                  the Chinese reading entry
   dsh-source-whitepaper.md      single-file Markdown book

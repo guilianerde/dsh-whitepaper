@@ -32,7 +32,7 @@ DeepSeek Harness（下文简称 dsh）是一个跑在终端的 AI agent 产品�
 
 ## 全仓规模（先建立量感）
 
-这本书写作时的仓库快照数据，由 `whitepaper/tools/extract-facts.mjs` 从源码统计得到：
+这本书写作时的仓库快照数据，由 `tools/extract-facts.mjs` 从源码统计得到：
 
 | 维度 | 数量 |
 |---|---|

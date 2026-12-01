@@ -11,9 +11,9 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
-const ROOT = new URL('../..', import.meta.url).pathname
-const BOOK = join(ROOT, 'whitepaper', 'book')
-const facts = JSON.parse(readFileSync(join(ROOT, 'whitepaper', 'artifacts', 'source-facts.json'), 'utf8'))
+const REPO = new URL('..', import.meta.url).pathname
+const BOOK = join(REPO, 'book')
+const facts = JSON.parse(readFileSync(join(REPO, 'artifacts', 'source-facts.json'), 'utf8'))
 
 const chapters = readdirSync(BOOK)
   .filter((f) => /^\d\d-.*\.md$/.test(f) && !f.startsWith('26-'))

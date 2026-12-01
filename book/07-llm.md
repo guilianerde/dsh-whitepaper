@@ -26,7 +26,7 @@
 | `llm/token-meter` | `ctx.tokenMeter` | 1,627 | 重放感知的 token 与上下文压力测量，服务压缩、占用显示与遥测 |
 | `llm/plugin-package-inventory-deepseek` | 无（函数插件） | 233 | 把活跃的 Loader 插件包清单作为 `dsh_plugin_packages` 字段带上官方请求 |
 
-说明一处与机器抽取事实表的差异：`whitepaper/artifacts/source-facts.json` 给 `llm/llm-pi-ai` 记了 `attachments`、`context`、`messages`、`piAiProviders` 四个 ctx 键，但在该包 `src/` 里逐文件核对，`interface Context` 的声明合并只有 `piAiProviders` 一处（`packages/llm/llm-pi-ai/src/registry.ts:20`），另外三个名字出现在请求转换的局部接口与 `ctx.get('attachments')` 的可选服务读取上。本章以源码为准，只把 `ctx.piAiProviders` 列为本包的服务键。
+说明一处与机器抽取事实表的差异：`artifacts/source-facts.json` 给 `llm/llm-pi-ai` 记了 `attachments`、`context`、`messages`、`piAiProviders` 四个 ctx 键，但在该包 `src/` 里逐文件核对，`interface Context` 的声明合并只有 `piAiProviders` 一处（`packages/llm/llm-pi-ai/src/registry.ts:20`），另外三个名字出现在请求转换的局部接口与 `ctx.get('attachments')` 的可选服务读取上。本章以源码为准，只把 `ctx.piAiProviders` 列为本包的服务键。
 
 ## 一次模型请求的完整链路
 

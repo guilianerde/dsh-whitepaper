@@ -152,7 +152,7 @@ footer.end { color: var(--muted); font-size: 13px; margin-top: 40px; }
 <tr><td>十 · 收尾</td><td>第24、25–27、29章</td><td>仓库其他部分（apps/python/native/scripts/benchmarks）、学习路线与练习、全包索引、事件与 <code>ctx</code> 键速查、分组总览</td></tr></tbody></table></div>
 <p>第28章排在第23章之后，是因为它讲的是全仓共用的机制原语（<code>util</code> 的 24 个包、<code>test-support</code> 的 8 个包、<code>extensions</code> 的运行时自我修改）；放在能力章之前会显得抽象，放在最后则正好收束“哪些东西是所有人共用的”。第29章是分组总览，它按“分组”这一维度补上第26章（按包）、第27章（按事件与服务键）之外的第三张检索视图。</p>
 <h2 id="全仓规模-先建立量感">全仓规模（先建立量感）</h2>
-<p>这本书写作时的仓库快照数据，由 <code>whitepaper/tools/extract-facts.mjs</code> 从源码统计得到：</p>
+<p>这本书写作时的仓库快照数据，由 <code>tools/extract-facts.mjs</code> 从源码统计得到：</p>
 <div class="table-wrap"><table><thead><tr><th>维度</th><th>数量</th></tr></thead><tbody><tr><td><code>packages/</code> 下的工作区包</td><td>419</td></tr>
 <tr><td>包分组（group）</td><td>56</td></tr>
 <tr><td>包内 <code>src/</code> 的 TypeScript 源码行</td><td>约 648,000 行</td></tr>
@@ -717,7 +717,7 @@ constructor(protected ctx: Context, name: string) {</code></pre>
 } : {
   sourceEventSeqs?: SessionSeq[]
 })</code></pre>
-<p>这里要区分两类"事件"，很多读者会混：<code>SessionEventMap</code> 的成员是<strong>日志事件</strong>，写进磁盘；<code>ctx.sessions</code> 派发的 <code>session/created</code>、<code>session/disposed</code>、<code>session/event</code>、<code>session/flush</code> 是 <strong>Cordis 事件</strong>，只在进程内通知监听器。<code>whitepaper/artifacts/source-facts.json</code> 里 <code>core/session</code> 的 <code>events</code> 字段列出的四十多个名字（<code>tool/call</code>、<code>compaction/summary</code>、<code>goal/change</code>……）全是前者，不是服务事件。</p>
+<p>这里要区分两类"事件"，很多读者会混：<code>SessionEventMap</code> 的成员是<strong>日志事件</strong>，写进磁盘；<code>ctx.sessions</code> 派发的 <code>session/created</code>、<code>session/disposed</code>、<code>session/event</code>、<code>session/flush</code> 是 <strong>Cordis 事件</strong>，只在进程内通知监听器。<code>artifacts/source-facts.json</code> 里 <code>core/session</code> 的 <code>events</code> 字段列出的四十多个名字（<code>tool/call</code>、<code>compaction/summary</code>、<code>goal/change</code>……）全是前者，不是服务事件。</p>
 <h2 id="会话的物化与所有权">会话的物化与所有权</h2>
 <p><code>Session</code> 是普通类，不是 Service；<code>ctx.sessions</code> 指向的是 <code>SessionStore</code>。这个分工的原因是会话需要一个"由谁拥有"的明确答案：谁创建，谁负责回收。</p>
 <p>构造有两条路径。<code>Session.create()</code> 用于借来的种子（回放、恢复前的草稿），先深拷贝事件和 header 再校验；<code>Session.fromRestore()</code> 用于独立拥有或已深冻结的值，校验并就地冻结 header，但不拷贝事件。两者都不发出 <code>session/event</code>。</p>
@@ -1302,7 +1302,7 @@ Session 日志（第4章）：模型可见的唯一真相</code></pre>
 <tr><td><code>llm/llm-retry</code></td><td>无（函数插件）</td><td>319</td><td>在 <code>agent/request-error</code> 上执行 provider 的重试策略，先落盘再等待</td></tr>
 <tr><td><code>llm/token-meter</code></td><td><code>ctx.tokenMeter</code></td><td>1,627</td><td>重放感知的 token 与上下文压力测量，服务压缩、占用显示与遥测</td></tr>
 <tr><td><code>llm/plugin-package-inventory-deepseek</code></td><td>无（函数插件）</td><td>233</td><td>把活跃的 Loader 插件包清单作为 <code>dsh_plugin_packages</code> 字段带上官方请求</td></tr></tbody></table></div>
-<p>说明一处与机器抽取事实表的差异：<code>whitepaper/artifacts/source-facts.json</code> 给 <code>llm/llm-pi-ai</code> 记了 <code>attachments</code>、<code>context</code>、<code>messages</code>、<code>piAiProviders</code> 四个 ctx 键，但在该包 <code>src/</code> 里逐文件核对，<code>interface Context</code> 的声明合并只有 <code>piAiProviders</code> 一处（<code>packages/llm/llm-pi-ai/src/registry.ts:20</code>），另外三个名字出现在请求转换的局部接口与 <code>ctx.get('attachments')</code> 的可选服务读取上。本章以源码为准，只把 <code>ctx.piAiProviders</code> 列为本包的服务键。</p>
+<p>说明一处与机器抽取事实表的差异：<code>artifacts/source-facts.json</code> 给 <code>llm/llm-pi-ai</code> 记了 <code>attachments</code>、<code>context</code>、<code>messages</code>、<code>piAiProviders</code> 四个 ctx 键，但在该包 <code>src/</code> 里逐文件核对，<code>interface Context</code> 的声明合并只有 <code>piAiProviders</code> 一处（<code>packages/llm/llm-pi-ai/src/registry.ts:20</code>），另外三个名字出现在请求转换的局部接口与 <code>ctx.get('attachments')</code> 的可选服务读取上。本章以源码为准，只把 <code>ctx.piAiProviders</code> 列为本包的服务键。</p>
 <h2 id="一次模型请求的完整链路">一次模型请求的完整链路</h2>
 <p>先把链路画出来，后面的包卡都挂在这条链上。</p>
 <pre class="code lang-text"><span class="lang-tag">text</span><code>  GenerateOptions（由 agent-loop 从日志推导并深冻结）
@@ -2918,7 +2918,7 @@ WorkflowResult { value, stopReason, error?, errorCode?, agentsStarted }
 <p>第4章讲过 <code>core/session</code>：会话是内存里一条只增不改的 <code>SessionEvent</code> 日志，是整个 harness 的事实来源。进程一退，这条日志就没了。<code>session/</code> 组的职责只有一句：把这条日志变成磁盘上可恢复的历史，并把"从历史里折出来的当前值"（标题、统计、待办、工作目录）交付给客户端。</p>
 <p>这一章按数据流向拆开这条链路：事件怎么落盘（接缝 → 后端 → 代际文件），旧文件怎么读回当前格式（相邻迁移链），落盘之后怎么折出可展示的值（投影与缓存），以及为了让"崩溃不丢一次请求、不丢一次工具副作用"而存在的 checkpoint 策略。</p>
 <h2 id="本章覆盖的包">本章覆盖的包</h2>
-<p><code>session/</code> 组共 23 个包。源码行数取自 <code>whitepaper/artifacts/source-facts.json</code>，<code>ctx</code> key 为空的包是非插件库或注册型插件。</p>
+<p><code>session/</code> 组共 23 个包。源码行数取自 <code>artifacts/source-facts.json</code>，<code>ctx</code> key 为空的包是非插件库或注册型插件。</p>
 <div class="table-wrap"><table><thead><tr><th>包名</th><th>ctx key</th><th>源码行数</th><th>一句话职责</th></tr></thead><tbody><tr><td><code>session/session-persistence</code></td><td><code>ctx.sessionPersistence</code></td><td>659</td><td>定义持久化接缝：服务方法 + 每会话句柄的全部读写语义</td></tr>
 <tr><td><code>session/session-persistence-jsonl</code></td><td>注册在 <code>ctx.sessionPersistence</code></td><td>5,218</td><td>出厂后端：每会话一份不可变代际 JSONL 文件，可选 Zstandard</td></tr>
 <tr><td><code>session/session-persistence-sqlite</code></td><td>注册在 <code>ctx.sessionPersistence</code></td><td>3,788</td><td>另一后端：一事件一行存进 SQLite，可被 SQL 查询、可导入既有 JSONL</td></tr>
@@ -3132,7 +3132,7 @@ set(agent: Agent, path: string, signal?: AbortSignal): Promise&lt;string&gt;</co
 <p>第14章结束时，会话日志已经是磁盘上一份可恢复的历史。这一章处理它的下游：怎么<strong>读回去</strong>（检索、导出），怎么存<strong>不属于会话的东西</strong>（域对象），怎么处理<strong>放不进上下文的字节</strong>（附件、溢出），以及一轮结束时怎么<strong>说出交付了什么</strong>（交付物与工作区变更）。</p>
 <p>这七个包组共享一个结构特征：它们都不产生模型可见的提示词或会话事件（除了少数 log-only 事件），而是围绕"已经存在的字节与元数据"提供读取、索引、存储和呈现。</p>
 <h2 id="本章覆盖的包">本章覆盖的包</h2>
-<p>源码行数取自 <code>whitepaper/artifacts/source-facts.json</code>。<code>deliverables</code> 组的实际目录是 <code>packages/deliverables/{tool-present,workspace-changes,deliverable-file-references}</code>。</p>
+<p>源码行数取自 <code>artifacts/source-facts.json</code>。<code>deliverables</code> 组的实际目录是 <code>packages/deliverables/{tool-present,workspace-changes,deliverable-file-references}</code>。</p>
 <div class="table-wrap"><table><thead><tr><th>包名</th><th>ctx key</th><th>源码行数</th><th>一句话职责</th></tr></thead><tbody><tr><td><code>session-query/session-query</code></td><td><code>ctx.sessionQuery</code></td><td>2,285</td><td>会话查询服务契约：精确读、过滤、关系追踪，外加两个抽象检索方法</td></tr>
 <tr><td><code>session-query/session-query-sqlite</code></td><td>注册在 <code>ctx.sessionQuery</code></td><td>1,782</td><td>具体后端：独立的 SQLite FTS5 全文索引与游标分页</td></tr>
 <tr><td><code>session-query/session-log-export</code></td><td><code>ctx.sessionLogDownload</code>（浏览器侧）</td><td>2,015</td><td>Web 侧会话 ZIP 导出与 Markdown 抄录</td></tr>
@@ -6370,7 +6370,7 @@ apps/web/src/main.ts  →  new AppWebEntry(#root).run()
 <h1 id="第27章-附录-事件与-ctx-键速查">第27章 附录：事件与 ctx 键速查</h1>
 <h2 id="速查表的来源">速查表的来源</h2>
 <p>两张表都取自生成物，不是手抄：</p>
-<ul><li><strong>事件表</strong>来自 <code>docs/event-producer-consumer.md</code> 的生成区段，那里记录了每个 harness 自有事件的派发模式、声明位置、派发者与监听者。本章只保留“事件名 + 派发模式”，需要知道谁发谁收时查原文。</li><li><strong>ctx 键表</strong>来自 <code>whitepaper/tools/extract-facts.mjs</code> 对每个包源码的静态扫描（Cordis <code>Context</code> 接口的声明合并），因此只覆盖“谁声明了这个服务键”。</li></ul>
+<ul><li><strong>事件表</strong>来自 <code>docs/event-producer-consumer.md</code> 的生成区段，那里记录了每个 harness 自有事件的派发模式、声明位置、派发者与监听者。本章只保留“事件名 + 派发模式”，需要知道谁发谁收时查原文。</li><li><strong>ctx 键表</strong>来自 <code>tools/extract-facts.mjs</code> 对每个包源码的静态扫描（Cordis <code>Context</code> 接口的声明合并），因此只覆盖“谁声明了这个服务键”。</li></ul>
 <h2 id="事件的五个域">事件的五个域</h2>
 <p>在查表之前，先按域定位。dsh 的 112 个自有事件分成五组：</p>
 <div class="table-wrap"><table><thead><tr><th>域</th><th>代表</th><th>意义</th><th>落盘</th></tr></thead><tbody><tr><td>会话事件</td><td><code>session/event</code> 里承载的 <code>turn/*</code>、<code>step/*</code>、<code>user/message</code> 等</td><td>持久事实，重启后仍在</td><td>是</td></tr>
@@ -6907,7 +6907,7 @@ cordis-host-runner
 <p>这一章与第26、27章一起构成全书的检索层：正文讲“为什么”，三张附录保证“查得到”。</p>
 </article>
 <footer class="end">
-由 <code>whitepaper/tools/render.mjs</code> 从 <code>whitepaper/book/*.md</code> 生成。源码事实取自仓库本身，包规模由 <code>whitepaper/tools/extract-facts.mjs</code> 统计。
+由 <code>tools/render.mjs</code> 从 <code>book/*.md</code> 生成。源码事实取自仓库本身，包规模由 <code>tools/extract-facts.mjs</code> 统计。
 </footer>
 </main>
 </div>
